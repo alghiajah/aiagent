@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Aggregator Hub - Tugas Besar</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Marked.js untuk render Markdown (Jawaban AI) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">⚡</div>
+                <div class="brand-text">
+                    <h1>Kalliopax.AI</h1>
+                    <span>Aggregator API</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="chat-panel">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-label">Obrolan Tunggal</span>
+                </a>
+                <a href="#" class="nav-item" data-target="compare-panel">
+                    <span class="nav-icon">⚔️</span>
+                    <span class="nav-label">AI Battle (Compare)</span>
+                </a>
+                <a href="#" class="nav-item" data-target="history-panel">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-label">Riwayat Chat</span>
+                </a>
+                <a href="#" class="nav-item" data-target="settings-panel">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Pengaturan API</span>
+                </a>
+            </nav>
+            
+            <!-- Model Status Indicator -->
+            <div class="status-widget">
+                <h3>Status Koneksi AI</h3>
+                <div class="status-item" id="status-chatgpt">
+                    <span class="status-dot simulated"></span>
+                    <span class="status-name">ChatGPT</span>
+                    <span class="status-badge">Simulasi</span>
+                </div>
+                <div class="status-item" id="status-deepseek">
+                    <span class="status-dot simulated"></span>
+                    <span class="status-name">DeepSeek</span>
+                    <span class="status-badge">Simulasi</span>
+                </div>
+                <div class="status-item" id="status-gemini">
+                    <span class="status-dot simulated"></span>
+                    <span class="status-name">Gemini</span>
+                    <span class="status-badge">Simulasi</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <p>Tugas Besar REST API</p>
+                <span>v1.0.0 &bull; D:\ai-aggregator</span>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            <!-- PANEL 1: OBROLAN TUNGGAL -->
+            <section id="chat-panel" class="content-panel active">
+                <header class="panel-header">
+                    <h2>Obrolan Tunggal</h2>
+                    <p>Uji coba respon chat ke satu model AI tertentu.</p>
+                </header>
+                
+                <div class="chat-wrapper">
+                    <!-- Selector Model -->
+                    <div class="model-selector-bar">
+                        <label class="model-option active" data-model="gemini">
+                            <input type="radio" name="chat-model" value="gemini" checked>
+                            <span class="model-icon">♊</span>
+                            <div class="model-info">
+                                <span class="model-title">Gemini 1.5 Flash</span>
+                                <span class="model-desc">Google AI Studio (Gratis)</span>
+                            </div>
+                        </label>
+                        <label class="model-option" data-model="chatgpt">
+                            <input type="radio" name="chat-model" value="chatgpt">
+                            <span class="model-icon">🟢</span>
+                            <div class="model-info">
+                                <span class="model-title">ChatGPT (gpt-4o-mini)</span>
+                                <span class="model-desc">OpenAI (Berbayar/Simulasi)</span>
+                            </div>
+                        </label>
+                        <label class="model-option" data-model="deepseek">
+                            <input type="radio" name="chat-model" value="deepseek">
+                            <span class="model-icon">🔵</span>
+                            <div class="model-info">
+                                <span class="model-title">DeepSeek (Coder-Chat)</span>
+                                <span class="model-desc">DeepSeek (Berbayar/Simulasi)</span>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- Chat Box -->
+                    <div class="chat-container" id="chat-messages">
+                        <div class="message system">
+                            <div class="message-content">
+                                Selamat datang! Silakan kirimkan pertanyaan Anda. Pilih model AI di atas untuk mulai berdiskusi.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <form class="input-container" id="chat-form">
+                        <input type="text" id="chat-input" placeholder="Tanyakan sesuatu di sini... (contoh: Buat fungsi FastAPI)" required autocomplete="off">
+                        <button type="submit" class="btn-send">
+                            <span>Kirim</span>
+                            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- PANEL 2: AI BATTLE (COMPARE) -->
+            <section id="compare-panel" class="content-panel">
+                <header class="panel-header">
+                    <h2>AI Battle (Perbandingan Model)</h2>
+                    <p>Kirim satu prompt, dapatkan respon paralel dari ChatGPT, DeepSeek, dan Gemini secara bersamaan.</p>
+                </header>
+                
+                <div class="battle-wrapper">
+                    <!-- Kolom Battle -->
+                    <div class="battle-grid">
+                        <!-- ChatGPT Column -->
+                        <div class="battle-column" id="col-chatgpt">
+                            <div class="column-header chatgpt-color">
+                                <span class="col-icon">🟢</span>
+                                <div>
+                                    <h3>ChatGPT</h3>
+                                    <span class="col-status">Menunggu Prompt...</span>
+                                </div>
+                            </div>
+                            <div class="column-body">
+                                <div class="placeholder-msg">Kirim prompt di bawah untuk melihat respon.</div>
+                            </div>
+                            <div class="column-footer">
+                                <span class="metric-time">Latency: --</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Gemini Column (Center) -->
+                        <div class="battle-column" id="col-gemini">
+                            <div class="column-header gemini-color">
+                                <span class="col-icon">♊</span>
+                                <div>
+                                    <h3>Gemini</h3>
+                                    <span class="col-status">Menunggu Prompt...</span>
+                                </div>
+                            </div>
+                            <div class="column-body">
+                                <div class="placeholder-msg">Kirim prompt di bawah untuk melihat respon.</div>
+                            </div>
+                            <div class="column-footer">
+                                <span class="metric-time">Latency: --</span>
+                            </div>
+                        </div>
+                        
+                        <!-- DeepSeek Column -->
+                        <div class="battle-column" id="col-deepseek">
+                            <div class="column-header deepseek-color">
+                                <span class="col-icon">🔵</span>
+                                <div>
+                                    <h3>DeepSeek</h3>
+                                    <span class="col-status">Menunggu Prompt...</span>
+                                </div>
+                            </div>
+                            <div class="column-body">
+                                <div class="placeholder-msg">Kirim prompt di bawah untuk melihat respon.</div>
+                            </div>
+                            <div class="column-footer">
+                                <span class="metric-time">Latency: --</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Prompt Input di bagian bawah -->
+                    <form class="input-container battle-input" id="battle-form">
+                        <input type="text" id="battle-input" placeholder="Masukkan topik adu kecerdasan AI... (contoh: Buatkan puisi tentang kopi)" required autocomplete="off">
+                        <button type="submit" class="btn-send">
+                            <span>Adu AI</span>
+                            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- PANEL 3: RIWAYAT CHAT -->
+            <section id="history-panel" class="content-panel">
+                <header class="panel-header">
+                    <h2>Riwayat Percakapan (Database SQLite)</h2>
+                    <p>Daftar request REST API yang tersimpan secara lokal di database `database.db`.</p>
+                </header>
+                
+                <div class="history-wrapper">
+                    <div class="table-actions">
+                        <button class="btn btn-secondary" id="btn-refresh-history">🔄 Refresh Data</button>
+                        <span class="database-info">Penyimpanan: SQLite lokal (D:\ai-aggregator\database.db)</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Waktu</th>
+                                    <th>Model AI</th>
+                                    <th>Kecepatan (Latency)</th>
+                                    <th>Prompt</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="6" class="table-placeholder">Memuat riwayat dari database...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- PANEL 4: PENGATURAN API -->
+            <section id="settings-panel" class="content-panel">
+                <header class="panel-header">
+                    <h2>Pengaturan Kunci API</h2>
+                    <p>Konfigurasi Kunci API secara dinamis tanpa harus merestart aplikasi backend.</p>
+                </header>
+                
+                <div class="settings-wrapper">
+                    <form id="settings-form" class="settings-form">
+                        <!-- Simulation Mode Toggle Card -->
+                        <div class="settings-card simulation-card">
+                            <div class="card-header">
+                                <span class="card-icon">🧪</span>
+                                <div>
+                                    <h3>Gunakan Mode Simulasi (Mock Mode)</h3>
+                                    <p>Jika aktif, API akan mengembalikan jawaban tiruan berkualitas tinggi tanpa biaya kuota.</p>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <label class="switch-container">
+                                    <input type="checkbox" id="field-force-simulation">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- API Key Fields -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <span class="card-icon">🔑</span>
+                                <div>
+                                    <h3>Kunci API (API Keys)</h3>
+                                    <p>Masukkan kunci API asli untuk memanggil layanan AI yang sebenarnya (jika mode simulasi mati).</p>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="field-gemini-key">
+                                        Google Gemini API Key 
+                                        <a href="https://aistudio.google.com/" target="_blank" class="link-external">Dapatkan Gratis di Google AI Studio ↗</a>
+                                    </label>
+                                    <input type="password" id="field-gemini-key" placeholder="AIzaSy...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="field-openai-key">OpenAI (ChatGPT) API Key</label>
+                                    <input type="password" id="field-openai-key" placeholder="sk-proj-...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="field-deepseek-key">DeepSeek API Key</label>
+                                    <input type="password" id="field-deepseek-key" placeholder="sk-...">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- MODAL DETAIL HISTORY -->
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detail Transaksi API</h3>
+                <button class="btn-close" id="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-meta-grid">
+                    <div>
+                        <span class="meta-label">Model AI</span>
+                        <strong id="modal-meta-model">-</strong>
+                    </div>
+                    <div>
+                        <span class="meta-label">Latency</span>
+                        <strong id="modal-meta-latency">-</strong>
+                    </div>
+                    <div>
+                        <span class="meta-label">Waktu</span>
+                        <strong id="modal-meta-time">-</strong>
+                    </div>
+                </div>
+                <div class="modal-section">
+                    <h4>Prompt Masukan:</h4>
+                    <div class="code-box-wrapper">
+                        <pre class="modal-code-box" id="modal-prompt-content"></pre>
+                    </div>
+                </div>
+                <div class="modal-section">
+                    <h4>Respon Output (Rendered Markdown):</h4>
+                    <div class="response-rendered-box" id="modal-response-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <!-- Custom JS -->
+    <script src="js/app.js"></script>
+</body>
+</html>
